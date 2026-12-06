@@ -219,11 +219,11 @@ def summarize(dataset_id: str, path: Path, *, max_entries: int = MAX_SCAN_ENTRIE
         files=files,
         directories=directories,
         bytes=total,
-        extensions=tuple(extensions.most_common(TOP_EXTENSIONS)),
+        extensions=_top_extensions(extensions),
         payload_scope=IDENTITY_SCOPE if has_payload else "",
         payload_files=payload_files,
         payload_bytes=payload_total,
-        payload_extensions=tuple(payload_extensions.most_common(TOP_EXTENSIONS)),
+        payload_extensions=_top_extensions(payload_extensions),
         wrapper_files=tuple(sorted(wrapper_files)),
         newest=_iso_date(newest),
         frame=frame_file.is_file(),
@@ -302,6 +302,22 @@ def format_bytes(size: int | None) -> str:
             return f"{value:.0f} {unit}" if unit == "B" else f"{value:.1f} {unit}"
         value /= 1024
     return f"{value:.1f} TB"
+
+
+def _top_extensions(counts: Counter[str]) -> tuple[tuple[str, int], ...]:
+    """The busiest extensions, ties broken by name.
+
+    ``Counter.most_common`` keeps insertion order for equal counts, and
+    insertion here is the order ``os.scandir`` yields -- the filesystem's own
+    order, not ours. Two extensions with one file each therefore described the
+    same tree differently on ext4 and on APFS: the index page said ``pdf 1,
+    txt 1`` on one agent and ``txt 1, pdf 1`` on another, and the test that
+    pins the sentence went red when the build moved to the x86_64 queue for no
+    data reason at all. Sorting the ties makes the summary a function of the
+    tree rather than of the disk that holds it.
+    """
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    return tuple(ranked[:TOP_EXTENSIONS])
 
 
 def format_extensions(extensions: Any) -> str:

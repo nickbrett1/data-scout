@@ -156,7 +156,11 @@ def test_the_index_lists_datasets_that_are_available_to_scout(server, roots):
     # No data/ directory here, so the tree is its own payload: the card counts
     # the files rather than a directory that is not a payload scope.
     assert "2 files" in body
-    assert "txt 1, pdf 1" in body
+    # Ties are broken by extension name, not by the order the directory walk
+    # happened to yield: the walk is the filesystem's order, so this line read
+    # "txt 1, pdf 1" on an APFS checkout and "pdf 1, txt 1" on the ext4 agent
+    # the build moved to, with no data different between them.
+    assert "pdf 1, txt 1" in body
     assert "No reports yet." in body
 
     _status, _content_type, body = get(server, "/report/index.json")
