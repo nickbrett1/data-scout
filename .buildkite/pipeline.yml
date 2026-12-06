@@ -12,7 +12,7 @@ steps:
   - label: ":shield: Secret scan (gitleaks, full history)"
     key: secret_scan_gitleaks
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     command: |
       bash scripts/install-gitleaks.sh
       "$$HOME/.local/bin/gitleaks" git --redact --verbose .
@@ -20,7 +20,7 @@ steps:
   - label: ":hammer: Build and test (python)"
     key: build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "python:3.13-slim"
@@ -39,7 +39,7 @@ steps:
   - label: ":art: Design tokens (a role, never a value)"
     key: tokens
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
@@ -62,7 +62,7 @@ steps:
       - build
     if: build.branch == "main"
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       IMAGE: ghcr.io/nickbrett1/data-scout
       CACHE_REF: ghcr.io/nickbrett1/data-scout:buildcache
